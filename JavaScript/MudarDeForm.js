@@ -140,7 +140,7 @@ BtnAdicionarExp.addEventListener("click", (e) => {
     let descricao = document.getElementById("DescricaoAtividades").value;
 
     if (cargo === "" || empresa === "" || periodo === "") {
-        alert("Preencha o cargo, empresa e período!");
+        alert("Preencha o cargo, a empresa e o período!");
         return;
     }
 
@@ -326,6 +326,10 @@ function atualizarInfoAdicionalDOM() {
 
 function limparCamposHab() {
     document.getElementById("InformaçõesAdicionais").value = "";
+}
+
+function limparCamposHabilidade() {
+    document.getElementById("Habilidades").value = "";
 }
 
 

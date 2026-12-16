@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
   <head>
     <meta
       name="google-site-verification"
@@ -21,7 +21,7 @@
     <link
       rel="shortcut icon"
       href="Imagens/IconCurriculo.png"
-      type="image/IconCurriculo"
+      type="image/png"
     />
     <title>Kel Currículos</title>
   </head>
@@ -42,7 +42,7 @@
       <ul class="ULInicial">
         <li class="LiInicial">
           <a class="LinkInicio" href="/index.html"
-            ><p class="Pmenu" id="Inicio">Inicio</p></a
+            ><p class="Pmenu" id="Inicio">Início</p></a
           >
           <a class="LinkInicio Ajuda" href="/Paginas/Ajuda.html"
             ><p class="Pmenu">Ajuda</p></a
@@ -88,6 +88,36 @@
     <p class="Descrição scroll-animate scroll-animate-delay-1">
       Preencha os campos abaixo para criar seu currículo.
     </p>
+
+    <!-- Linha de Etapas do Currículo -->
+    <div
+      class="stepper-container scroll-animate scroll-animate-delay-2"
+      id="StepperEtapas"
+      aria-label="Progresso das etapas do currículo"
+    >
+      <div class="stepper-wrapper">
+        <div class="stepper-line-bg" aria-hidden="true">
+          <div class="stepper-line-fill" id="StepperLineFill"></div>
+        </div>
+        <div class="stepper-step active" data-step="1" aria-current="step">
+          <div class="stepper-circle">1</div>
+          <span class="stepper-label">Dados Pessoais</span>
+        </div>
+        <div class="stepper-step" data-step="2">
+          <div class="stepper-circle">2</div>
+          <span class="stepper-label">Objetivos e Formação</span>
+        </div>
+        <div class="stepper-step" data-step="3">
+          <div class="stepper-circle">3</div>
+          <span class="stepper-label">Experiência e Habilidades</span>
+        </div>
+        <div class="stepper-step" data-step="4">
+          <div class="stepper-circle">4</div>
+          <span class="stepper-label">Revisão e Impressão</span>
+        </div>
+      </div>
+    </div>
+
     <section class="container">
       <form
         action=""
@@ -96,16 +126,7 @@
         id="FormFormulario1"
       >
         <div class="DivEtapa1" id="DivEtapa1">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 1.5vh;
-              flex-wrap: wrap;
-              gap: 10px;
-            "
-          >
+          <div class="header-etapa1">
             <h2>Dados Pessoais</h2>
             <button
               type="button"
@@ -115,11 +136,38 @@
               Limpar Currículo
             </button>
           </div>
+          <div
+            id="ConfirmacaoLimpar"
+            class="confirmacao-limpar"
+            role="alertdialog"
+            aria-live="assertive"
+            style="display: none"
+          >
+            <p class="confirmacao-limpar-texto">
+              Tem certeza que deseja limpar todos os dados do seu currículo e recomeçar?
+            </p>
+            <div class="confirmacao-limpar-acoes">
+              <button
+                type="button"
+                id="BtnConfirmarLimpar"
+                class="btn-confirmar-ok"
+              >
+                OK
+              </button>
+              <button
+                type="button"
+                id="BtnCancelarLimpar"
+                class="btn-confirmar-cancelar"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
           <label for="Nome">Nome completo</label>
           <input type="text" id="Nome" placeholder="Digite seu nome completo" />
-          <label for="Estados">Estados</label>
+          <label for="Estados">Estado</label>
           <select class="Estados" name="estados" id="Estados">
-            <option>Selecione o Estado</option>
+            <option value="">Selecione o Estado</option>
             <option value="ac">Acre</option>
             <option value="al">Alagoas</option>
             <option value="am">Amazonas</option>
@@ -150,7 +198,7 @@
           </select>
 
           <label for="Cidade">Cidade</label>
-          <input type="" name="cidade" id="Cidade" placeholder="Uibaí/Ba" />
+          <input type="text" name="cidade" id="Cidade" placeholder="Ex.: Uibaí/BA" />
 
           <label for="Email">E-mail</label>
           <input type="email" id="Email" placeholder="exemplo@email.com" />
@@ -158,7 +206,7 @@
           <label for="DDD">DDD</label>
           <input type="text" name="contato" id="DDD" placeholder="00" />
 
-          <label for="whatsapp">Whatsapp</label>
+          <label for="whatsapp">WhatsApp</label>
           <input type="text" id="whatsapp" placeholder="00000-0000" />
 
           <h5 class="LabelRedeSocial">Selecione sua rede social</h5>
@@ -199,7 +247,7 @@
               type="text"
               class="InputGithub"
               id="InputGithub"
-              placeholder="Github"
+              placeholder="GitHub"
             />
             <input
               type="text"
@@ -355,6 +403,7 @@
               </div>
             </div>
           </div>
+          <div id="AvisoEtapa1" class="aviso-validacao-etapa" role="alert" style="display: none"></div>
         </div>
         <button type="submit" class="Prosegir Btn-submit1">
           <svg
@@ -388,7 +437,7 @@
             id="Objetivos"
             cols="48"
             rows="15"
-            placeholder=" Descreva seu objetivo profissional"
+            placeholder="Descreva seu objetivo profissional"
             autofocus
           ></textarea>
 
@@ -429,7 +478,7 @@
                 type="text"
                 class="Colegio"
                 id="Colegio"
-                placeholder="Digite o nome do colegio de formação"
+                placeholder="Digite o nome do colégio de formação"
               />
               <label for="DataDeFormação" class="labelColoegio"
                 >Ano de formação</label
@@ -438,13 +487,13 @@
                 type="text"
                 class="DataDeFormação"
                 id="DataDeFormação"
-                placeholder="Digite a data de formação"
+                placeholder="Digite o ano de formação"
               />
             </div>
           </div>
 
           <h2>Formação</h2>
-          <form autocomplete="on" class="formCurso1" id="FormFormacao1">
+          <div class="formCurso1" id="FormFormacao1">
             <label for="Curso">Curso</label>
             <input
               type="text"
@@ -466,18 +515,19 @@
               type="text"
               class="AnoConclusao"
               id="AnoConclusao"
-              placeholder="Ex.:0000-0000"
+              placeholder="Ex.: 2020-2024"
             />
-            <p class="PavisoAdd"><samp>Aviso:</samp>Após preencher, clique em Adicionar para as informações aparecerem no currículo.</p>
+            <p class="PavisoAdd"><samp>Aviso:</samp> Após preencher, clique em Adicionar para as informações aparecerem no currículo.</p>
             <button
               type="button"
               class="BtnADDCurso BtnAdicionar"
               id="BtnAdicionar"
             >
-              Adicionar Cursos
+              Adicionar Curso
             </button>
             
-          </form>
+          </div>
+          <div id="AvisoEtapa2" class="aviso-validacao-etapa" role="alert" style="display: none"></div>
           <div class="DivBtnEtapa2">
             <button
               type="button"
@@ -545,7 +595,7 @@
         class="formulario2 scroll-animate scroll-animate-delay-3"
         id="FormFormulario2"
       >
-      <p class="PavisoAdd"><samp>Aviso:</samp>Após preencher, clique em Adicionar para as informações aparecerem no currículo.</p>
+      <p class="PavisoAdd"><samp>Aviso:</samp> Após preencher, clique em Adicionar para as informações aparecerem no currículo.</p>
         <h2 class="ExperiênciaH2">Experiência Profissional</h2>
 
         <label for="Cargo">Cargo</label>
@@ -569,7 +619,7 @@
           type="text"
           class="AnoEntradaSaida"
           id="Periodo"
-          placeholder="Ex.:0000-0000"
+          placeholder="Ex.: 2020-2024"
         />
         <label for="DescricaoAtividades">Descrição das atividades</label>
         <textarea
@@ -683,7 +733,7 @@
           Adicionar Habilitação
         </button>
 
-        <label for="InformaçõesAdicionais">Informações Adicionais </label>
+        <label for="InformaçõesAdicionais">Informações Adicionais</label>
         <input
           type="text"
           class="InformaçõesAdicionais"
@@ -698,6 +748,7 @@
           Adicionar Informações Adicionais
         </button>
 
+        <div id="AvisoEtapa3" class="aviso-validacao-etapa" role="alert" style="display: none"></div>
         <div class="DivBtnEtapa2">
           <button
             type="button"
@@ -847,7 +898,7 @@
               class="Github-Cv"
               id="GithubCv"
               contenteditable="true"
-              data-placeholder="Link do Github"
+              data-placeholder="Link do GitHub"
             ></p>
             <p
               class="LinkedIn-Cv"
@@ -1024,7 +1075,7 @@
               />
               <div class="destaque-content">
                 <h3 class="destaque-titulo">Bahia Agrovagas</h3>
-                <p class="destaque-descricao">Econtre sua vaga de emprego.</p>
+                <p class="destaque-descricao">Encontre sua vaga de emprego.</p>
                 <span class="btn-acessar">Acessar</span>
               </div>
             </a>
@@ -1038,12 +1089,12 @@
             >
               <img
                 src="Imagens/Emprega Irece.jpg"
-                alt="Emprega Irece"
+                alt="Emprega Irecê"
                 class="destaque-imagem"
               />
               <div class="destaque-content">
-                <h3 class="destaque-titulo">Emprega Irece</h3>
-                <p class="destaque-descricao">Econtre sua vaga de emprego.</p>
+                <h3 class="destaque-titulo">Emprega Irecê</h3>
+                <p class="destaque-descricao">Encontre sua vaga de emprego.</p>
                 <span class="btn-acessar">Acessar</span>
               </div>
             </a>
@@ -1057,12 +1108,12 @@
             >
               <img
                 src="/Imagens/Epregos na bahi.jpg"
-                alt="Outra Vaga"
+                alt="Empregos Bahia"
                 class="destaque-imagem"
               />
               <div class="destaque-content">
                 <h3 class="destaque-titulo">Empregos Bahia</h3>
-                <p class="destaque-descricao">Econtre sua vaga de emprego.</p>
+                <p class="destaque-descricao">Encontre sua vaga de emprego.</p>
                 <span class="btn-acessar">Acessar</span>
               </div>
             </a>
@@ -1076,12 +1127,12 @@
             >
               <img
                 src="/Imagens/logo-solides-vagas.png"
-                alt="Bahia Agrovagas"
+                alt="Sólides Vagas"
                 class="destaque-imagem"
               />
               <div class="destaque-content">
-                <h3 class="destaque-titulo">Solides Vagas</h3>
-                <p class="destaque-descricao">Econtre sua vaga de emprego.</p>
+                <h3 class="destaque-titulo">Sólides Vagas</h3>
+                <p class="destaque-descricao">Encontre sua vaga de emprego.</p>
                 <span class="btn-acessar">Acessar</span>
               </div>
             </a>
@@ -1095,12 +1146,12 @@
             >
               <img
                 src="/Imagens/indeed.png"
-                alt="Emprega Irece"
+                alt="Indeed"
                 class="destaque-imagem"
               />
               <div class="destaque-content">
                 <h3 class="destaque-titulo">Indeed</h3>
-                <p class="destaque-descricao">Econtre sua vaga de emprego.</p>
+                <p class="destaque-descricao">Encontre sua vaga de emprego.</p>
                 <span class="btn-acessar">Acessar</span>
               </div>
             </a>

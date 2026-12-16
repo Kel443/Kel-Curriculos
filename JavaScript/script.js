@@ -41,6 +41,9 @@ const FotoCv = document.getElementById('FotoCv');
 const CvHeader = document.getElementById('CvHeader');
 const BtnAlinhamentos = document.querySelectorAll('.BtnAlinhamento');
 const BtnResetarDados = document.getElementById('BtnResetarDados');
+const ConfirmacaoLimpar = document.getElementById('ConfirmacaoLimpar');
+const BtnConfirmarLimpar = document.getElementById('BtnConfirmarLimpar');
+const BtnCancelarLimpar = document.getElementById('BtnCancelarLimpar');
 
 // Controle do switch de inclusão de foto
 if (IncluirFoto) {
@@ -133,34 +136,325 @@ function lerECompactarImagem(file, callback) {
     reader.readAsDataURL(file);
 }
 
-// Botão de reset de dados
-if (BtnResetarDados) {
+// Botão de reset de dados (confirmação inline abaixo do botão)
+if (BtnResetarDados && ConfirmacaoLimpar) {
     BtnResetarDados.addEventListener('click', () => {
-        if (confirm("Tem certeza que deseja limpar todos os dados do seu currículo e recomeçar?")) {
-            localStorage.removeItem('kelcv_dados_curriculo');
-            localStorage.removeItem('kelcv_foto_base64');
-            location.reload();
-        }
+        ConfirmacaoLimpar.style.display = 'block';
+        ConfirmacaoLimpar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 }
 
+if (BtnConfirmarLimpar) {
+    BtnConfirmarLimpar.addEventListener('click', () => {
+        localStorage.removeItem('kelcv_dados_curriculo');
+        localStorage.removeItem('kelcv_foto_base64');
+        location.reload();
+    });
+}
+
+if (BtnCancelarLimpar && ConfirmacaoLimpar) {
+    BtnCancelarLimpar.addEventListener('click', () => {
+        ConfirmacaoLimpar.style.display = 'none';
+    });
+}
+
+// --- CONTROLE DA LINHA DE ETAPAS (STEPPER) ---
+function atualizarEtapa(etapaAtual) {
+    const steps = document.querySelectorAll('#StepperEtapas .stepper-step');
+    const lineFill = document.getElementById('StepperLineFill');
+
+    steps.forEach((stepEl) => {
+        const stepNum = parseInt(stepEl.getAttribute('data-step'), 10);
+        stepEl.classList.remove('active', 'completed');
+        stepEl.removeAttribute('aria-current');
+
+        if (stepNum < etapaAtual) {
+            stepEl.classList.add('completed');
+        } else if (stepNum === etapaAtual) {
+            stepEl.classList.add('active');
+            stepEl.setAttribute('aria-current', 'step');
+        }
+    });
+
+    if (lineFill && steps.length > 1) {
+        const percentual = ((etapaAtual - 1) / (steps.length - 1)) * 100;
+        lineFill.style.width = `${percentual}%`;
+    }
+}
+
+// --- VALIDAÇÃO INTELIGENTE POR ETAPA ---
+function limparAvisoEtapa(avisoId, containerEl) {
+    const aviso = document.getElementById(avisoId);
+    if (aviso) {
+        aviso.style.display = 'none';
+        aviso.innerHTML = '';
+    }
+    if (containerEl) {
+        containerEl.querySelectorAll('.campo-pendente').forEach((el) => {
+            el.classList.remove('campo-pendente');
+        });
+    }
+}
+
+function exibirAvisoEtapa(avisoId, camposFaltantes) {
+    const aviso = document.getElementById(avisoId);
+    if (!aviso || camposFaltantes.length === 0) return;
+
+    const nomesCampos = camposFaltantes.map((c) => c.label).join(', ');
+    aviso.innerHTML = `<strong>Atenção:</strong> Você começou a preencher esta etapa, mas há caixa(s) de texto sem preencher: <strong>${nomesCampos}</strong>. Preencha os campos destacados para continuar.`;
+    aviso.style.display = 'block';
+
+    camposFaltantes.forEach((c) => {
+        if (c.el) c.el.classList.add('campo-pendente');
+    });
+
+    const primeiro = camposFaltantes[0].el;
+    if (primeiro) {
+        primeiro.focus();
+        primeiro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function campoVazio(el) {
+    if (!el) return true;
+    const val = el.value.trim();
+    return val === '' || val === 'Selecione o Estado';
+}
+
+function validarEtapa1() {
+    limparAvisoEtapa('AvisoEtapa1', DivEtapa1);
+
+    const nomeEl = document.getElementById('Nome');
+    const estadosEl = document.getElementById('Estados');
+    const cidadeEl = document.getElementById('Cidade');
+    const emailEl = document.getElementById('Email');
+    const dddEl = document.getElementById('DDD');
+    const whatsappEl = document.getElementById('whatsapp');
+    const githubVisivel = github.checked || todas.checked;
+    const linkedinVisivel = linkedin.checked || todas.checked;
+
+    const campos = [
+        { el: nomeEl, label: 'Nome completo' },
+        { el: estadosEl, label: 'Estado' },
+        { el: cidadeEl, label: 'Cidade' },
+        { el: emailEl, label: 'E-mail' },
+        { el: dddEl, label: 'DDD' },
+        { el: whatsappEl, label: 'WhatsApp' }
+    ];
+
+    if (githubVisivel) {
+        campos.push({ el: InputGithub, label: 'GitHub' });
+    }
+    if (linkedinVisivel) {
+        campos.push({ el: InputLinkedIn, label: 'LinkedIn' });
+    }
+
+    const algumCampoPreenchido =
+        campos.some((c) => !campoVazio(c.el)) ||
+        github.checked ||
+        linkedin.checked ||
+        todas.checked ||
+        (IncluirFoto && IncluirFoto.checked);
+
+    // Se o usuário não preencheu nada, pode prosseguir para analisar o site
+    if (!algumCampoPreenchido) {
+        return true;
+    }
+
+    const camposFaltantes = campos.filter((c) => campoVazio(c.el));
+    if (camposFaltantes.length > 0) {
+        exibirAvisoEtapa('AvisoEtapa1', camposFaltantes);
+        return false;
+    }
+
+    return true;
+}
+
+function validarEtapa2() {
+    limparAvisoEtapa('AvisoEtapa2', DivEtapa2);
+
+    const objetivosEl = document.getElementById('Objetivos');
+    const incompletoEl = document.getElementById('incompleto');
+    const completoEl = document.getElementById('completo');
+    const colegioEl = document.getElementById('Colegio');
+    const dataFormacaoEl = document.getElementById('DataDeFormação');
+    const cursoEl = document.getElementById('Curso');
+    const instituicaoEl = document.getElementById('NomeInstituicao');
+    const anoConclusaoEl = document.getElementById('AnoConclusao');
+
+    const iniciouCurso =
+        !campoVazio(cursoEl) ||
+        !campoVazio(instituicaoEl) ||
+        !campoVazio(anoConclusaoEl);
+
+    const algumCampoPreenchido =
+        !campoVazio(objetivosEl) ||
+        (incompletoEl && incompletoEl.checked) ||
+        (completoEl && completoEl.checked) ||
+        !campoVazio(colegioEl) ||
+        !campoVazio(dataFormacaoEl) ||
+        iniciouCurso ||
+        (Array.isArray(window.cursos) && window.cursos.length > 0);
+
+    // Se o usuário não preencheu nada nesta etapa, pode prosseguir
+    if (!algumCampoPreenchido) {
+        return true;
+    }
+
+    const camposFaltantes = [];
+    if (campoVazio(objetivosEl)) {
+        camposFaltantes.push({ el: objetivosEl, label: 'Objetivos' });
+    }
+
+    if (completoEl && completoEl.checked) {
+        if (campoVazio(colegioEl)) {
+            camposFaltantes.push({ el: colegioEl, label: 'Nome do colégio' });
+        }
+        if (campoVazio(dataFormacaoEl)) {
+            camposFaltantes.push({ el: dataFormacaoEl, label: 'Ano de formação' });
+        }
+    }
+
+    if (iniciouCurso) {
+        if (campoVazio(cursoEl)) {
+            camposFaltantes.push({ el: cursoEl, label: 'Curso' });
+        }
+        if (campoVazio(instituicaoEl)) {
+            camposFaltantes.push({ el: instituicaoEl, label: 'Nome da instituição' });
+        }
+        if (campoVazio(anoConclusaoEl)) {
+            camposFaltantes.push({ el: anoConclusaoEl, label: 'Ano de conclusão' });
+        }
+    }
+
+    if (camposFaltantes.length > 0) {
+        exibirAvisoEtapa('AvisoEtapa2', camposFaltantes);
+        return false;
+    }
+
+    return true;
+}
+
+function validarEtapa3() {
+    limparAvisoEtapa('AvisoEtapa3', FormFormulario2);
+
+    const cargoEl = document.getElementById('Cargo');
+    const empresaEl = document.getElementById('NomeEmpresa');
+    const periodoEl = document.getElementById('Periodo');
+    const descricaoEl = document.getElementById('DescricaoAtividades');
+    const habilidadesEl = document.getElementById('Habilidades');
+    const radioA = document.getElementById('A');
+    const radioB = document.getElementById('B');
+    const radioAB = document.getElementById('A/B');
+    const radioOutros = document.getElementById('Outros');
+    const inputOutrosEl = document.getElementById('InputOutros');
+    const infoAdicionaisEl = document.getElementById('InformaçõesAdicionais');
+
+    const iniciouExperiencia =
+        !campoVazio(cargoEl) ||
+        !campoVazio(empresaEl) ||
+        !campoVazio(periodoEl) ||
+        !campoVazio(descricaoEl);
+
+    const algumaHabilitacaoMarcada =
+        (radioA && radioA.checked) ||
+        (radioB && radioB.checked) ||
+        (radioAB && radioAB.checked) ||
+        (radioOutros && radioOutros.checked);
+
+    const algumCampoPreenchido =
+        iniciouExperiencia ||
+        !campoVazio(habilidadesEl) ||
+        algumaHabilitacaoMarcada ||
+        !campoVazio(inputOutrosEl) ||
+        !campoVazio(infoAdicionaisEl) ||
+        (Array.isArray(window.listaExperiencia) && window.listaExperiencia.length > 0) ||
+        (Array.isArray(window.listaHabilidades) && window.listaHabilidades.length > 0) ||
+        (Array.isArray(window.listaInfoAdicional) && window.listaInfoAdicional.length > 0);
+
+    // Se o usuário não preencheu nada nesta etapa, pode prosseguir
+    if (!algumCampoPreenchido) {
+        return true;
+    }
+
+    const camposFaltantes = [];
+    if (iniciouExperiencia) {
+        if (campoVazio(cargoEl)) {
+            camposFaltantes.push({ el: cargoEl, label: 'Cargo' });
+        }
+        if (campoVazio(empresaEl)) {
+            camposFaltantes.push({ el: empresaEl, label: 'Nome da empresa' });
+        }
+        if (campoVazio(periodoEl)) {
+            camposFaltantes.push({ el: periodoEl, label: 'Ano de entrada e saída' });
+        }
+        if (campoVazio(descricaoEl)) {
+            camposFaltantes.push({ el: descricaoEl, label: 'Descrição das atividades' });
+        }
+    }
+
+    if (radioOutros && radioOutros.checked && campoVazio(inputOutrosEl)) {
+        camposFaltantes.push({ el: inputOutrosEl, label: 'Outras habilitações' });
+    }
+
+    if (camposFaltantes.length > 0) {
+        exibirAvisoEtapa('AvisoEtapa3', camposFaltantes);
+        return false;
+    }
+
+    return true;
+}
+
+// Limpa destaque vermelho e aviso ao digitar/alterar qualquer campo
+[
+    { container: DivEtapa1, avisoId: 'AvisoEtapa1' },
+    { container: DivEtapa2, avisoId: 'AvisoEtapa2' },
+    { container: FormFormulario2, avisoId: 'AvisoEtapa3' }
+].forEach(({ container, avisoId }) => {
+    if (!container) return;
+    const aoAlterar = (e) => {
+        if (e.target.classList.contains('campo-pendente')) {
+            e.target.classList.remove('campo-pendente');
+        }
+        const restantes = container.querySelectorAll('.campo-pendente');
+        if (restantes.length === 0) {
+            const aviso = document.getElementById(avisoId);
+            if (aviso) aviso.style.display = 'none';
+        }
+    };
+    container.addEventListener('input', aoAlterar);
+    container.addEventListener('change', aoAlterar);
+});
+
+if (FormFormulario1) {
+    FormFormulario1.addEventListener('submit', (e) => e.preventDefault());
+}
+if (FormFormulario2) {
+    FormFormulario2.addEventListener('submit', (e) => e.preventDefault());
+}
 
 BtnSumit.addEventListener('click', (event) => {
     event.preventDefault();
+    if (!validarEtapa1()) return;
     dados();
     esconderDivEtapa1();
+    atualizarEtapa(2);
     document.getElementById('NavInicial').scrollIntoView({behavior: 'smooth'});
 });
 
 BtnSubmit.addEventListener('click', (event) => {
     event.preventDefault();
+    if (!validarEtapa2()) return;
     esconderDivEtapa2();
+    atualizarEtapa(3);
     document.getElementById('NavInicial').scrollIntoView({behavior: 'smooth'});
 });
 BtnSubmit3.addEventListener('click', (event) => {
     event.preventDefault();
+    if (!validarEtapa3()) return;
     esconderFormFormulario2();
     MostrarBtn();
+    atualizarEtapa(4);
     document.getElementById('NavInicial').scrollIntoView({behavior: 'smooth'});
 });
 BtnImprimir.addEventListener('click', (event) => {
@@ -254,17 +548,21 @@ function MostrarBtn(){
     }
 };
 function voltarDiv1() {
+    limparAvisoEtapa('AvisoEtapa2', DivEtapa2);
     DivEtapa1.style.display = 'flex';
     DivEtapa2.style.display = 'none';
     BtnSumit.style.display = 'block';
     DivEtapa1.style.flexDirection = 'column';
+    atualizarEtapa(1);
 }
 
 function voltarDiv2() {
+    limparAvisoEtapa('AvisoEtapa3', FormFormulario2);
     FormFormulario1.style.display = 'flex';
     FormFormulario2.style.display = 'none';
     BtnSubmit3.style.display = 'none';
     DivEtapa2.style.flexDirection = 'column';
+    atualizarEtapa(2);
 }
 function voltarDiv3() {
     FormFormulario2.style.display = 'flex';
@@ -273,6 +571,7 @@ function voltarDiv3() {
     FormFormulario2.style.flexDirection = 'column';
     BtnPrintVoltar.style.display = "none";
     BtnFinalizar.style.display = "none";
+    atualizarEtapa(3);
 }
 
 // Menu hamburger responsivo
@@ -327,6 +626,7 @@ function initScrollAnimation() {
 // Initialize when DOM is loaded
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
+  atualizarEtapa(1);
   initScrollAnimation();
   initCarousel();
   setTimeout(() => {
@@ -464,7 +764,7 @@ window.carregarDadosLocalmente = function() {
         const dados = JSON.parse(dadosSalvos);
 
         document.getElementById('Nome').value = dados.nome || '';
-        document.getElementById('Estados').value = dados.estado || 'Selecione o Estado';
+        document.getElementById('Estados').value = (dados.estado && dados.estado !== 'Selecione o Estado') ? dados.estado : '';
         document.getElementById('Cidade').value = dados.cidade || '';
         document.getElementById('Email').value = dados.email || '';
         document.getElementById('DDD').value = dados.ddd || '';
@@ -580,14 +880,16 @@ window.carregarDadosLocalmente = function() {
             document.getElementById('ObjetivoCv').style.display = 'block';
         }
         
-        if (dados.cidade && dados.estado) {
+        if (dados.cidade && dados.estado && dados.estado !== 'Selecione o Estado') {
             document.getElementById('CidadeCv').innerHTML = `<strong>Cidade:</strong> ${dados.cidade}/${dados.estado.toUpperCase()}`;
+        } else if (dados.cidade) {
+            document.getElementById('CidadeCv').innerHTML = `<strong>Cidade:</strong> ${dados.cidade}`;
         } else {
             document.getElementById('CidadeCv').innerHTML = '';
         }
         
         if (dados.email) {
-            document.getElementById('EmailCv').innerHTML = `<strong>Email:</strong> ${dados.email}`;
+            document.getElementById('EmailCv').innerHTML = `<strong>E-mail:</strong> ${dados.email}`;
         } else {
             document.getElementById('EmailCv').innerHTML = '';
         }
@@ -599,7 +901,7 @@ window.carregarDadosLocalmente = function() {
         }
         
         if (dados.redeSocial?.githubUser) {
-            document.getElementById('GithubCv').innerHTML = `<strong>Github:</strong> ${dados.redeSocial.githubUser}`;
+            document.getElementById('GithubCv').innerHTML = `<strong>GitHub:</strong> ${dados.redeSocial.githubUser}`;
             document.getElementById('GithubCv').style.display = 'block';
         } else {
             document.getElementById('GithubCv').style.display = 'none';
@@ -637,7 +939,7 @@ function configurarEdicaoBidirecional() {
     const emailCv = document.getElementById('EmailCv');
     if (emailCv) {
         emailCv.addEventListener('blur', () => {
-            const texto = emailCv.innerText.replace("Email:", "").trim();
+            const texto = emailCv.innerText.replace(/e-?mail:/i, "").trim();
             document.getElementById('Email').value = texto;
             window.salvarDadosLocalmente();
         });
@@ -676,7 +978,7 @@ function configurarEdicaoBidirecional() {
     const githubCv = document.getElementById('GithubCv');
     if (githubCv) {
         githubCv.addEventListener('blur', () => {
-            const user = githubCv.innerText.replace("Github:", "").trim();
+            const user = githubCv.innerText.replace(/github:/i, "").trim();
             document.getElementById('InputGithub').value = user;
             window.salvarDadosLocalmente();
         });

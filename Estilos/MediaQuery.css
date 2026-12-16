@@ -129,6 +129,23 @@
     transform: rotate(-45deg) translate(5px, -6px);
   }
 
+  /* --- Stepper responsivo --- */
+  .stepper-container {
+    width: 94%;
+    padding: 14px 12px;
+  }
+  .stepper-line-bg {
+    top: 17px;
+  }
+  .stepper-circle {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
+  .stepper-label {
+    font-size: 0.78rem;
+  }
+
   /* --- Layout principal --- */
   .container {
     flex-direction: column;
@@ -248,6 +265,35 @@
     width: 30%;
     margin-top: -4vh;
     margin-left: -2vw;
+  }
+
+  /* --- Stepper smartphones --- */
+  .stepper-container {
+    width: 95vw;
+    padding: 12px 8px;
+    margin: 1.5vh auto 0.5vh;
+  }
+  .stepper-line-bg {
+    top: 15px;
+    height: 3px;
+  }
+  .stepper-circle {
+    width: 30px;
+    height: 30px;
+    font-size: 0.82rem;
+    border-width: 2px;
+  }
+  .stepper-label {
+    font-size: 0.68rem;
+    margin-top: 6px;
+  }
+  .confirmacao-limpar-acoes {
+    justify-content: stretch;
+  }
+  .btn-confirmar-ok,
+  .btn-confirmar-cancelar {
+    flex: 1;
+    text-align: center;
   }
 
   /* --- Formulários --- */

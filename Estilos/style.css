@@ -94,6 +94,206 @@ body {
     font-size: 1.2rem;
 }
 
+/* Linha de Etapas (Stepper) */
+.stepper-container {
+    width: 90%;
+    max-width: 920px;
+    margin: 2.5vh auto 1vh;
+    padding: 18px 24px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid rgba(15, 76, 92, 0.16);
+    box-shadow: 0 4px 18px rgba(44, 62, 80, 0.1);
+}
+
+.stepper-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+}
+
+.stepper-line-bg {
+    position: absolute;
+    top: 20px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 4px;
+    background-color: #dce3ea;
+    border-radius: 4px;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.stepper-line-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--Azul-petróleo), var(--Botoes));
+    border-radius: 4px;
+    transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stepper-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    padding: 0 6px;
+}
+
+.stepper-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 3px solid #cbd5e1;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    font-family: var(--font-principal);
+    transition: all 0.35s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.stepper-label {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.25;
+    transition: color 0.3s ease, font-weight 0.3s ease;
+}
+
+.stepper-step.active .stepper-circle {
+    background: linear-gradient(135deg, var(--Azul-petróleo), var(--Botoes));
+    border-color: var(--Azul-petróleo);
+    color: #ffffff;
+    box-shadow: 0 0 0 5px rgba(15, 76, 92, 0.16), 0 4px 10px rgba(15, 76, 92, 0.28);
+    transform: scale(1.08);
+}
+
+.stepper-step.active .stepper-label {
+    color: var(--Azul-petróleo);
+    font-weight: 700;
+}
+
+.stepper-step.completed .stepper-circle {
+    background-color: var(--Azul-petróleo);
+    border-color: var(--Azul-petróleo);
+    color: #ffffff;
+}
+
+.stepper-step.completed .stepper-label {
+    color: var(--Botoes);
+    font-weight: 600;
+}
+
+/* Cabeçalho Etapa 1 e Confirmação Inline de Limpar Currículo */
+.header-etapa1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5vh;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.confirmacao-limpar {
+    background-color: #fff5f5;
+    border: 1px solid #f5c2c7;
+    border-left: 4px solid #e74c3c;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 2vh;
+    box-shadow: 0 4px 14px rgba(231, 76, 60, 0.14);
+    animation: fadeSlideDown 0.25s ease-out;
+}
+
+.confirmacao-limpar-texto {
+    color: #7f1d1d;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 12px;
+}
+
+.confirmacao-limpar-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-confirmar-ok,
+.btn-confirmar-cancelar {
+    margin-top: 0;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-confirmar-ok {
+    background-color: #e74c3c;
+    color: #ffffff;
+}
+
+.btn-confirmar-ok:hover {
+    background-color: #c0392b;
+    transform: translateY(-1px);
+}
+
+.btn-confirmar-cancelar {
+    background-color: var(--Botoes);
+    color: #ffffff;
+}
+
+.btn-confirmar-cancelar:hover {
+    background-color: var(--Botoes-hover);
+    transform: translateY(-1px);
+}
+
+/* Aviso de Validação por Etapa */
+.aviso-validacao-etapa {
+    margin-top: 1.5vh;
+    padding: 12px 14px;
+    background-color: #fff8eb;
+    border: 1px solid #f59e0b;
+    border-left: 4px solid #e74c3c;
+    border-radius: 8px;
+    color: #7c2d12;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.45;
+    animation: fadeSlideDown 0.25s ease-out;
+}
+
+.campo-pendente {
+    border: 1.5px solid #e74c3c !important;
+    background-color: #fff5f5 !important;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.12) !important;
+}
+
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .container {
     display: flex;
     justify-content: center;
@@ -217,6 +417,7 @@ input:focus {
 
 /* Botão de reset de dados */
 .btn-resetar-dados {
+    margin-top: 0;
     background-color: #e74c3c;
     color: white;
     border: none;
@@ -822,6 +1023,10 @@ footer {
     margin-left: -1.1vw;
     text-align: center;
   }
+  samp{
+    font-weight: 900;
+    color: var(--Azul-petróleo);
+  }
 
 /*----------------------------------------------------
    MEDIA PRINT - IMPRIMIR SÓ SECTION1 EM A4
@@ -859,7 +1064,7 @@ footer {
     .formulario1, .formulario2, .formulario3,  
     .Titulo, .Descrição, footer, 
     .BtnImprimir, .DivBtnPrint, .aviso-edicao-direta, .btn-resetar-dados,
-    .btn-remover-item {
+    .btn-remover-item, .stepper-container, .confirmacao-limpar, .aviso-validacao-etapa {
         display: none !important;
     }
     

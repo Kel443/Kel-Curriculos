@@ -24,23 +24,35 @@ Nome.addEventListener('input', () => {
     window.salvarDadosLocalmente();
 });
 
-Cidade.addEventListener('input', () => {
+function atualizarCidadeEstadoCv() {
     let EstadoPessoa = Estados.value;
-    let NomeCidade = Cidade.value;
-    cidadeCv.innerHTML = `<strong>Cidade:</strong> ${NomeCidade}/${EstadoPessoa.toUpperCase()}`;
+    let NomeCidade = Cidade.value.trim();
+    let estadoValido = EstadoPessoa && EstadoPessoa !== 'Selecione o Estado' ? EstadoPessoa.toUpperCase() : '';
+
+    if (NomeCidade && estadoValido) {
+        cidadeCv.innerHTML = `<strong>Cidade:</strong> ${NomeCidade}/${estadoValido}`;
+    } else if (NomeCidade) {
+        cidadeCv.innerHTML = `<strong>Cidade:</strong> ${NomeCidade}`;
+    } else if (estadoValido) {
+        cidadeCv.innerHTML = `<strong>Cidade:</strong> ${estadoValido}`;
+    } else {
+        cidadeCv.innerHTML = '';
+    }
+}
+
+Cidade.addEventListener('input', () => {
+    atualizarCidadeEstadoCv();
     window.salvarDadosLocalmente();
 });
 
 Estados.addEventListener('change', () => {
-    let EstadoPessoa = Estados.value;
-    let NomeCidade = Cidade.value;
-    cidadeCv.innerHTML = `<strong>Cidade:</strong> ${NomeCidade}/${EstadoPessoa.toUpperCase()}`;
+    atualizarCidadeEstadoCv();
     window.salvarDadosLocalmente();
 });
 
 Email.addEventListener('input', () => {
     let EmailPessoa = Email.value;
-    EmailCv.innerHTML = `<strong>Email:</strong> ${EmailPessoa}`;
+    EmailCv.innerHTML = `<strong> E-mail:</strong> ${EmailPessoa}`;
     window.salvarDadosLocalmente();
 });
 
@@ -60,7 +72,7 @@ DDD.addEventListener('input', () => {
 
 InputGithub.addEventListener('input', () => {
     let GithubPessoa = InputGithub.value;
-    GithubCv.innerHTML = `<strong>Github:</strong> ${GithubPessoa}`;
+    GithubCv.innerHTML = `<strong>GitHub:</strong> ${GithubPessoa}`;
     window.salvarDadosLocalmente();
 });
 
