@@ -2,6 +2,7 @@ const BtnSumit = document.querySelector('.Btn-submit1');
 const BtnSubmit = document.querySelector('.Btn-submit2');
 const BtnSubmit3 = document.querySelector('.Btn-submit3');
 const BtnImprimir = document.querySelector('.BtnImprimir');
+const BtnSalvarPdf = document.getElementById('BtnSalvarPdf');
 const BtnPrintVoltar = document.querySelector('.BtnPrintVoltar');
 const Voltar = document.querySelector('.Voltar');
 const BtnFinalizar = document.querySelector('.BtnFinalizar');
@@ -457,12 +458,20 @@ BtnSubmit3.addEventListener('click', (event) => {
     atualizarEtapa(4);
     document.getElementById('NavInicial').scrollIntoView({behavior: 'smooth'});
 });
-BtnImprimir.addEventListener('click', (event) => {
-    event.preventDefault();
-    prepararImpressao();
-    MostrarBtn();
-    
-});
+if (BtnImprimir) {
+    BtnImprimir.addEventListener('click', (event) => {
+        event.preventDefault();
+        prepararImpressao();
+        MostrarBtn();
+    });
+}
+
+if (BtnSalvarPdf) {
+    BtnSalvarPdf.addEventListener('click', (event) => {
+        event.preventDefault();
+        salvarCurriculoPDF();
+    });
+}
 
 //-----------------Volta para pagina inicial-----------------//
 BtnFinalizar.addEventListener('click', (event) => {
@@ -520,28 +529,1003 @@ function esconderFormFormulario2(){
     FormFormulario2.style.display = 'none';
     BtnSubmit3.style.display = 'none';
     BtnImprimir.style.display = 'block';
+    if (BtnSalvarPdf) BtnSalvarPdf.style.display = 'block';
 };
+
+function obterTextoSemRemover(el) {
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.btn-remover-item').forEach((btn) => btn.remove());
+    return clone.textContent.replace(/\u00A0/g, ' ').trim();
+}
+
+function obterElementosParaOcultarNoCurriculo() {
+    const section = document.getElementById('SectionCurriculo');
+    if (!section) return [];
+
+    const ocultar = [];
+
+    const fotoContainer = document.getElementById('FotoCvContainer');
+    const fotoImg = document.getElementById('FotoCv');
+    const fotoSrc = fotoImg ? (fotoImg.getAttribute('src') || '').trim() : '';
+    const temFoto = Boolean(IncluirFoto && IncluirFoto.checked && fotoSrc !== '');
+    if (fotoContainer && !temFoto) ocultar.push(fotoContainer);
+
+    const nomeEl = document.getElementById('NomeCv');
+    const cidadeEl = document.getElementById('CidadeCv');
+    const emailEl = document.getElementById('EmailCv');
+    const whatsappEl = document.getElementById('WhatsappCv');
+    const githubEl = document.getElementById('GithubCv');
+    const linkedinEl = document.getElementById('LinkedInCv');
+
+    const camposHeader = [nomeEl, cidadeEl, emailEl, whatsappEl, githubEl, linkedinEl];
+    let temHeaderTexto = false;
+    camposHeader.forEach((el) => {
+        if (!el) return;
+        const visivel = el.style.display !== 'none';
+        const texto = obterTextoSemRemover(el);
+        if (!visivel || texto === '') {
+            ocultar.push(el);
+        } else {
+            temHeaderTexto = true;
+        }
+    });
+
+    const h2Obj = document.getElementById('H2ObjetivoCv');
+    const objEl = document.getElementById('ObjetivoCv');
+    const temObj = objEl && objEl.style.display !== 'none' && obterTextoSemRemover(objEl) !== '';
+    if (!temObj) {
+        if (h2Obj) ocultar.push(h2Obj);
+        if (objEl) ocultar.push(objEl);
+    }
+
+    const h2Form = document.getElementById('H2FormacaoCv');
+    const emEl = document.getElementById('EnsinoMedioCv');
+    const listaFormEl = document.getElementById('ListaFormacao');
+    const temEm = emEl && emEl.style.display !== 'none' && obterTextoSemRemover(emEl) !== '';
+    const temListaForm = listaFormEl && obterTextoSemRemover(listaFormEl) !== '';
+    if (!temEm && emEl) ocultar.push(emEl);
+    if (!temListaForm && listaFormEl) ocultar.push(listaFormEl);
+    if (!temEm && !temListaForm && h2Form) ocultar.push(h2Form);
+
+    const h2Exp = document.getElementById('H2ExperienciaCv');
+    const listaExpEl = document.getElementById('ListaCargoCv');
+    const temExp = listaExpEl && obterTextoSemRemover(listaExpEl) !== '';
+    if (!temExp) {
+        if (h2Exp) ocultar.push(h2Exp);
+        if (listaExpEl) ocultar.push(listaExpEl);
+    }
+
+    const h2Hab = document.getElementById('H2Habilidades');
+    const habEl = document.getElementById('HabilidadesCv');
+    const cnhEl = document.getElementById('HabilitaçãoCv');
+    const temHab = habEl && obterTextoSemRemover(habEl) !== '';
+    const temCnh = cnhEl && cnhEl.style.display !== 'none' && obterTextoSemRemover(cnhEl) !== '';
+    if (!temHab && habEl) ocultar.push(habEl);
+    if (!temCnh && cnhEl) ocultar.push(cnhEl);
+    if (!temHab && !temCnh && h2Hab) ocultar.push(h2Hab);
+
+    const h2Info = document.getElementById('Informacoes');
+    const infoEl = document.getElementById('InformaçõesAdicionaisCv');
+    const temInfo = infoEl && obterTextoSemRemover(infoEl) !== '';
+    if (!temInfo) {
+        if (h2Info) ocultar.push(h2Info);
+        if (infoEl) ocultar.push(infoEl);
+    }
+
+    const hr = section.querySelector('.LinhaHorizontal');
+    const temBody = Boolean(temObj || temEm || temListaForm || temExp || temHab || temCnh || temInfo);
+    const temHeader = Boolean(temFoto || temHeaderTexto);
+    if (hr && (!temHeader || !temBody)) {
+        ocultar.push(hr);
+    }
+
+    return ocultar;
+}
+
+function aplicarOcultacaoImpressao() {
+    document.querySelectorAll('.oculto-impressao').forEach((el) => {
+        el.classList.remove('oculto-impressao');
+    });
+    obterElementosParaOcultarNoCurriculo().forEach((el) => {
+        el.classList.add('oculto-impressao');
+    });
+}
+
+let imprimindoPeloBotao = false;
+
+window.addEventListener('beforeprint', () => {
+    aplicarOcultacaoImpressao();
+});
+
+window.addEventListener('afterprint', restaurarAposImpressao);
+
+function restaurarAposImpressao() {
+    document.querySelectorAll('.oculto-impressao').forEach((el) => {
+        el.classList.remove('oculto-impressao');
+    });
+    if (imprimindoPeloBotao) {
+        BtnImprimir.style.display = "block";
+        if (BtnSalvarPdf) BtnSalvarPdf.style.display = "block";
+        BtnPrintVoltar.style.display = "block";
+        BtnFinalizar.style.display = "block";
+        imprimindoPeloBotao = false;
+    }
+}
+
 function prepararImpressao() {
-    // Esconde o botão
+    // Esconde botões e seções vazias para imprimir somente o conteúdo digitado
+    imprimindoPeloBotao = true;
     BtnImprimir.style.display = "none";
+    if (BtnSalvarPdf) BtnSalvarPdf.style.display = "none";
     BtnPrintVoltar.style.display = "none";
     BtnFinalizar.style.display = "none";
+    aplicarOcultacaoImpressao();
 
     // Abre a janela de impressão
     window.print();
     
-    // Reexibe o botão após fechar o diálogo de impressão
-    BtnImprimir.style.display = "block";
-    BtnPrintVoltar.style.display = "block";
-    BtnFinalizar.style.display = "block";
+    // Reexibe os botões e restaura visualização após fechar o diálogo
+    restaurarAposImpressao();
+}
+
+function construirNomeArquivoPdf() {
+    const nomeEl = document.getElementById('NomeCv');
+    const nome = nomeEl ? obterTextoSemRemover(nomeEl) : '';
+    if (!nome) return 'Curriculo.pdf';
+    const slug = nome
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+    return slug ? `Curriculo_${slug}.pdf` : 'Curriculo.pdf';
+}
+
+function extrairLinhasLimpas(el) {
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.btn-remover-item').forEach((btn) => btn.remove());
+    clone.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+    return clone.textContent
+        .replace(/\u00A0/g, ' ')
+        .split(/\r?\n/)
+        .map((linha) => linha.replace(/\s+/g, ' ').trim())
+        .filter((linha) => linha !== '')
+        .join('\n');
+}
+
+function elementoEhNegrito(node, boldAtual) {
+    if (!node || node.nodeType !== 1) return boldAtual;
+    const tag = node.tagName.toUpperCase();
+    if (tag === 'STRONG' || tag === 'B' || /^H[1-6]$/.test(tag)) {
+        return true;
+    }
+    const inlineWeight = (node.style && node.style.fontWeight) ? node.style.fontWeight.toString().toLowerCase() : '';
+    if (inlineWeight) {
+        if (inlineWeight === 'bold' || inlineWeight === 'bolder' || parseInt(inlineWeight, 10) >= 600) {
+            return true;
+        }
+        if (inlineWeight === 'normal' || inlineWeight === 'lighter' || (parseInt(inlineWeight, 10) > 0 && parseInt(inlineWeight, 10) < 600)) {
+            return false;
+        }
+    }
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && node.isConnected) {
+        try {
+            const compWeight = window.getComputedStyle(node).fontWeight;
+            if (compWeight === 'bold' || parseInt(compWeight, 10) >= 600) {
+                return true;
+            }
+        } catch (e) {}
+    }
+    return boldAtual;
+}
+
+function extrairLinhasComEstilo(el, boldInicial = false) {
+    if (!el) return [];
+    const linhas = [[]];
+    const tagsBloco = new Set(['DIV', 'P', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+
+    function adicionarQuebraLinha() {
+        if (linhas[linhas.length - 1].length > 0) {
+            linhas.push([]);
+        }
+    }
+
+    function adicionarTexto(texto, bold) {
+        const limpo = texto.replace(/\u00A0/g, ' ').replace(/\s+/g, ' ');
+        if (!limpo) return;
+        const linhaAtual = linhas[linhas.length - 1];
+        if (linhaAtual.length === 0 && limpo.trim() === '') return;
+        if (linhaAtual.length > 0 && linhaAtual[linhaAtual.length - 1].bold === bold) {
+            linhaAtual[linhaAtual.length - 1].text += limpo;
+        } else {
+            linhaAtual.push({ text: limpo, bold });
+        }
+    }
+
+    function percorrer(node, boldHeranca, isRoot = false) {
+        if (!node) return;
+        if (node.nodeType === 3) {
+            adicionarTexto(node.nodeValue || '', boldHeranca);
+            return;
+        }
+        if (node.nodeType !== 1) return;
+
+        if (node.classList && node.classList.contains('btn-remover-item')) {
+            return;
+        }
+
+        const tag = node.tagName.toUpperCase();
+        if (tag === 'BR') {
+            adicionarQuebraLinha();
+            return;
+        }
+
+        const ehBloco = !isRoot && tagsBloco.has(tag);
+        if (ehBloco) {
+            adicionarQuebraLinha();
+        }
+
+        const boldAtual = elementoEhNegrito(node, boldHeranca);
+        Array.from(node.childNodes).forEach((filho) => {
+            percorrer(filho, boldAtual, false);
+        });
+
+        if (ehBloco) {
+            adicionarQuebraLinha();
+        }
+    }
+
+    percorrer(el, boldInicial, true);
+
+    return linhas
+        .map((linha) => {
+            const normalizada = [];
+            linha.forEach((seg) => {
+                if (!seg.text) return;
+                normalizada.push({ text: seg.text, bold: Boolean(seg.bold) });
+            });
+            if (normalizada.length > 0) {
+                normalizada[0].text = normalizada[0].text.replace(/^\s+/, '');
+                normalizada[normalizada.length - 1].text = normalizada[normalizada.length - 1].text.replace(/\s+$/, '');
+            }
+            return normalizada.filter((s) => s.text !== '');
+        })
+        .filter((linha) => linha.length > 0);
+}
+
+function extrairListaItensComEstilo(containerEl) {
+    if (!containerEl) return [];
+    const uls = containerEl.querySelectorAll('ul');
+    const itens = [];
+    if (uls.length > 0) {
+        uls.forEach((ul) => {
+            const linhas = extrairLinhasComEstilo(ul, false);
+            if (linhas.length > 0) itens.push(linhas);
+        });
+    } else {
+        const linhas = extrairLinhasComEstilo(containerEl, false);
+        if (linhas.length > 0) itens.push(linhas);
+    }
+    return itens;
+}
+
+function extrairDadosCurriculoParaPdf() {
+    const fotoImg = document.getElementById('FotoCv');
+    const fotoSrcAttr = fotoImg ? (fotoImg.getAttribute('src') || '').trim() : '';
+    const fotoSrcProp = (fotoImg && fotoImg.src && !fotoImg.src.endsWith('.html') && fotoImg.src !== window.location.href) ? fotoImg.src.trim() : '';
+    const fotoStorage = localStorage.getItem('kelcv_foto_base64') || '';
+    const fotoSrc = fotoSrcAttr || fotoSrcProp || fotoStorage;
+    const fotoHabilitada = Boolean(
+        IncluirFoto && IncluirFoto.checked &&
+        (!FotoCvContainer || FotoCvContainer.style.display !== 'none')
+    );
+    const temFoto = Boolean(fotoHabilitada && fotoSrc);
+    let fotoAlinhamento = 'esquerda';
+    if (CvHeader) {
+        if (CvHeader.classList.contains('alinhamento-centro')) fotoAlinhamento = 'centro';
+        else if (CvHeader.classList.contains('alinhamento-direita')) fotoAlinhamento = 'direita';
+    }
+
+    const nomeEl = document.getElementById('NomeCv');
+    const nomeLinhas = nomeEl ? extrairLinhasComEstilo(nomeEl, true) : [];
+    const nomeTexto = nomeEl ? extrairLinhasLimpas(nomeEl) : '';
+
+    const contatos = [];
+    ['CidadeCv', 'EmailCv', 'WhatsappCv', 'GithubCv', 'LinkedInCv'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || el.style.display === 'none') return;
+        const linhas = extrairLinhasComEstilo(el, false);
+        if (linhas.length > 0) contatos.push(linhas);
+    });
+
+    const secoes = [];
+
+    const objEl = document.getElementById('ObjetivoCv');
+    if (objEl && objEl.style.display !== 'none') {
+        const objLinhas = extrairLinhasComEstilo(objEl, false);
+        if (objLinhas.length > 0) {
+            secoes.push({ titulo: 'Objetivos', itens: [objLinhas] });
+        }
+    }
+
+    const itensFormacao = [];
+    const emEl = document.getElementById('EnsinoMedioCv');
+    if (emEl && emEl.style.display !== 'none') {
+        const emLinhas = extrairLinhasComEstilo(emEl, false);
+        if (emLinhas.length > 0) itensFormacao.push(emLinhas);
+    }
+    extrairListaItensComEstilo(document.getElementById('ListaFormacao')).forEach((item) => {
+        itensFormacao.push(item);
+    });
+    if (itensFormacao.length > 0) {
+        secoes.push({ titulo: 'Formação', itens: itensFormacao });
+    }
+
+    const itensExp = extrairListaItensComEstilo(document.getElementById('ListaCargoCv'));
+    if (itensExp.length > 0) {
+        secoes.push({ titulo: 'Experiência Profissional', itens: itensExp });
+    }
+
+    const itensHab = [];
+    extrairListaItensComEstilo(document.getElementById('HabilidadesCv')).forEach((item) => {
+        itensHab.push(item);
+    });
+    const cnhEl = document.getElementById('HabilitaçãoCv');
+    if (cnhEl && cnhEl.style.display !== 'none') {
+        const cnhLinhas = extrairLinhasComEstilo(cnhEl, false);
+        if (cnhLinhas.length > 0) itensHab.push(cnhLinhas);
+    }
+    if (itensHab.length > 0) {
+        secoes.push({ titulo: 'Habilidades Técnicas', itens: itensHab });
+    }
+
+    const itensInfo = extrairListaItensComEstilo(document.getElementById('InformaçõesAdicionaisCv'));
+    if (itensInfo.length > 0) {
+        secoes.push({ titulo: 'Informações Adicionais', itens: itensInfo });
+    }
+
+    return {
+        foto: temFoto ? { src: fotoSrc, alinhamento: fotoAlinhamento, imgEl: fotoImg } : null,
+        nome: nomeTexto,
+        nomeLinhas,
+        contatos,
+        secoes
+    };
+}
+
+function renderizarFotoCircularNoCanvas(imgEl, tamanho = 300) {
+    const canvas = document.createElement('canvas');
+    canvas.width = tamanho;
+    canvas.height = tamanho;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, tamanho, tamanho);
+
+    const iw = imgEl.naturalWidth || imgEl.width;
+    const ih = imgEl.naturalHeight || imgEl.height;
+    if (!iw || !ih) return null;
+
+    // Recorte quadrado central (equivalente a object-fit: cover)
+    const lado = Math.min(iw, ih);
+    const sx = (iw - lado) / 2;
+    const sy = (ih - lado) / 2;
+    const margemBorda = 5;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(tamanho / 2, tamanho / 2, tamanho / 2 - margemBorda, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(imgEl, sx, sy, lado, lado, margemBorda, margemBorda, tamanho - margemBorda * 2, tamanho - margemBorda * 2);
+    ctx.restore();
+
+    // Borda circular igual ao currículo (#0F4C5C)
+    ctx.beginPath();
+    ctx.arc(tamanho / 2, tamanho / 2, tamanho / 2 - margemBorda, 0, Math.PI * 2);
+    ctx.lineWidth = 7.5;
+    ctx.strokeStyle = '#0F4C5C';
+    ctx.stroke();
+
+    return {
+        dataUrl: canvas.toDataURL('image/jpeg', 0.92),
+        width: tamanho,
+        height: tamanho
+    };
+}
+
+function prepararFotoCircularParaPdf(fotoInfo) {
+    return new Promise((resolve) => {
+        if (!fotoInfo || !fotoInfo.src) {
+            resolve(null);
+            return;
+        }
+
+        if (fotoInfo.imgEl && fotoInfo.imgEl.complete && fotoInfo.imgEl.naturalWidth > 0) {
+            const res = renderizarFotoCircularNoCanvas(fotoInfo.imgEl, 300);
+            if (res) {
+                resolve({ ...fotoInfo, src: res.dataUrl, width: res.width, height: res.height });
+                return;
+            }
+        }
+
+        const img = new Image();
+        img.onload = () => {
+            const res = renderizarFotoCircularNoCanvas(img, 300);
+            if (res) {
+                resolve({ ...fotoInfo, src: res.dataUrl, width: res.width, height: res.height });
+            } else {
+                resolve(fotoInfo);
+            }
+        };
+        img.onerror = () => resolve(fotoInfo);
+        img.src = fotoInfo.src;
+    });
+}
+
+function codificarWinAnsi(texto) {
+    const mapaExtra = {
+        0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84,
+        0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88,
+        0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C,
+        0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93,
+        0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+        0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B,
+        0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F
+    };
+    const bytes = [];
+    for (let i = 0; i < texto.length; i++) {
+        const code = texto.charCodeAt(i);
+        let b = 0x3F;
+        if (code <= 0xFF) {
+            b = code;
+        } else if (mapaExtra[code] !== undefined) {
+            b = mapaExtra[code];
+        }
+        if (b === 0x5C || b === 0x28 || b === 0x29) {
+            bytes.push(0x5C, b);
+        } else if (b >= 0x20) {
+            bytes.push(b);
+        }
+    }
+    return bytes;
+}
+
+function quebrarSegmentosEmLinhas(segmentos, larguraMax, medirTextoFn) {
+    const tokens = [];
+    segmentos.forEach((seg) => {
+        const partes = seg.text.split(/(\s+)/);
+        partes.forEach((parte) => {
+            if (parte === '') return;
+            tokens.push({
+                text: parte,
+                bold: seg.bold,
+                isSpace: /^\s+$/.test(parte)
+            });
+        });
+    });
+
+    const linhas = [];
+    let linhaAtual = [];
+    let larguraAtual = 0;
+
+    function fecharLinha() {
+        while (linhaAtual.length > 0 && /^\s+$/.test(linhaAtual[linhaAtual.length - 1].text)) {
+            linhaAtual.pop();
+        }
+        if (linhaAtual.length > 0) {
+            const compactada = [];
+            linhaAtual.forEach((seg) => {
+                if (compactada.length > 0 && compactada[compactada.length - 1].bold === seg.bold) {
+                    compactada[compactada.length - 1].text += seg.text;
+                } else {
+                    compactada.push({ text: seg.text, bold: seg.bold });
+                }
+            });
+            linhas.push(compactada);
+        }
+        linhaAtual = [];
+        larguraAtual = 0;
+    }
+
+    tokens.forEach((tok) => {
+        if (tok.isSpace && linhaAtual.length === 0) return;
+        const w = medirTextoFn(tok.text, tok.bold);
+        if (linhaAtual.length > 0 && !tok.isSpace && larguraAtual + w > larguraMax) {
+            fecharLinha();
+            if (w > larguraMax) {
+                // Quebra palavra muito longa em caracteres
+                let trecho = '';
+                for (let i = 0; i < tok.text.length; i++) {
+                    const ch = tok.text[i];
+                    const wTrecho = medirTextoFn(trecho + ch, tok.bold);
+                    if (trecho && wTrecho > larguraMax) {
+                        linhas.push([{ text: trecho, bold: tok.bold }]);
+                        trecho = ch;
+                    } else {
+                        trecho += ch;
+                    }
+                }
+                if (trecho) {
+                    linhaAtual.push({ text: trecho, bold: tok.bold });
+                    larguraAtual = medirTextoFn(trecho, tok.bold);
+                }
+                return;
+            }
+        }
+        linhaAtual.push({ text: tok.text, bold: tok.bold });
+        larguraAtual += w;
+    });
+
+    fecharLinha();
+    return linhas;
+}
+
+function gerarPdfComJsPdf(dadosCv, nomeArquivo) {
+    const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    if (!JsPdfCtor) return false;
+
+    const doc = new JsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 18;
+    const maxTextWidth = pageWidth - margin * 2;
+    let y = margin;
+
+    function verificarQuebra(alturaNecessaria) {
+        if (y + alturaNecessaria > pageHeight - margin) {
+            doc.addPage();
+            y = margin;
+        }
+    }
+
+    function medirSegmento(texto, isBold, fontSize) {
+        doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+        doc.setFontSize(fontSize);
+        return doc.getTextWidth(texto);
+    }
+
+    function escreverLinhasSegmentadas(linhasOrigem, fontSize, xPos, larguraMax, alinhamento = 'left') {
+        doc.setTextColor(0, 0, 0);
+        const lineHeight = fontSize * 0.46;
+
+        linhasOrigem.forEach((segmentosLinha) => {
+            const linhasQuebradas = quebrarSegmentosEmLinhas(
+                segmentosLinha,
+                larguraMax,
+                (txt, bold) => medirSegmento(txt, bold, fontSize)
+            );
+
+            linhasQuebradas.forEach((segs) => {
+                verificarQuebra(lineHeight + 1);
+
+                let larguraTotal = 0;
+                segs.forEach((seg) => {
+                    larguraTotal += medirSegmento(seg.text, seg.bold, fontSize);
+                });
+
+                let cursorX = xPos;
+                if (alinhamento === 'center') {
+                    cursorX = xPos - larguraTotal / 2;
+                } else if (alinhamento === 'right') {
+                    cursorX = xPos - larguraTotal;
+                }
+
+                segs.forEach((seg) => {
+                    doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
+                    doc.setFontSize(fontSize);
+                    doc.text(seg.text, cursorX, y);
+                    cursorX += doc.getTextWidth(seg.text);
+                });
+
+                y += lineHeight;
+            });
+        });
+    }
+
+    const temHeaderTexto = Boolean(dadosCv.nomeLinhas.length > 0 || dadosCv.contatos.length > 0);
+    const temBody = dadosCv.secoes.length > 0;
+
+    if (dadosCv.foto) {
+        const imgSize = 26;
+        const imgFormat = dadosCv.foto.src.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+        if (dadosCv.foto.alinhamento === 'centro') {
+            try {
+                doc.addImage(dadosCv.foto.src, imgFormat, (pageWidth - imgSize) / 2, y, imgSize, imgSize);
+                y += imgSize + 5;
+            } catch (e) {}
+            if (dadosCv.nomeLinhas.length > 0) {
+                escreverLinhasSegmentadas(dadosCv.nomeLinhas, 17, pageWidth / 2, maxTextWidth, 'center');
+                y += 1.5;
+            }
+            dadosCv.contatos.forEach((contatoLinhas) => {
+                escreverLinhasSegmentadas(contatoLinhas, 10.5, pageWidth / 2, maxTextWidth, 'center');
+                y += 0.8;
+            });
+        } else if (dadosCv.foto.alinhamento === 'direita') {
+            const startY = y;
+            try {
+                doc.addImage(dadosCv.foto.src, imgFormat, pageWidth - margin - imgSize, startY, imgSize, imgSize);
+            } catch (e) {}
+            const textoLargura = maxTextWidth - imgSize - 6;
+            const xRight = pageWidth - margin - imgSize - 6;
+            if (dadosCv.nomeLinhas.length > 0) {
+                escreverLinhasSegmentadas(dadosCv.nomeLinhas, 17, xRight, textoLargura, 'right');
+                y += 1.5;
+            }
+            dadosCv.contatos.forEach((contatoLinhas) => {
+                escreverLinhasSegmentadas(contatoLinhas, 10.5, xRight, textoLargura, 'right');
+                y += 0.8;
+            });
+            y = Math.max(y, startY + imgSize + 3);
+        } else {
+            const startY = y;
+            try {
+                doc.addImage(dadosCv.foto.src, imgFormat, margin, startY, imgSize, imgSize);
+            } catch (e) {}
+            const xLeft = margin + imgSize + 6;
+            const textoLargura = maxTextWidth - imgSize - 6;
+            if (dadosCv.nomeLinhas.length > 0) {
+                escreverLinhasSegmentadas(dadosCv.nomeLinhas, 17, xLeft, textoLargura, 'left');
+                y += 1.5;
+            }
+            dadosCv.contatos.forEach((contatoLinhas) => {
+                escreverLinhasSegmentadas(contatoLinhas, 10.5, xLeft, textoLargura, 'left');
+                y += 0.8;
+            });
+            y = Math.max(y, startY + imgSize + 3);
+        }
+    } else if (temHeaderTexto) {
+        if (dadosCv.nomeLinhas.length > 0) {
+            escreverLinhasSegmentadas(dadosCv.nomeLinhas, 17, margin, maxTextWidth, 'left');
+            y += 1.5;
+        }
+        dadosCv.contatos.forEach((contatoLinhas) => {
+            escreverLinhasSegmentadas(contatoLinhas, 10.5, margin, maxTextWidth, 'left');
+            y += 0.8;
+        });
+    }
+
+    if ((temHeaderTexto || dadosCv.foto) && temBody) {
+        y += 2;
+        verificarQuebra(5);
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.35);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+    }
+
+    dadosCv.secoes.forEach((secao, idxSecao) => {
+        if (idxSecao > 0) y += 3;
+        verificarQuebra(12);
+        escreverLinhasSegmentadas([[{ text: secao.titulo, bold: true }]], 13, margin, maxTextWidth, 'left');
+        y += 1.5;
+
+        secao.itens.forEach((itemLinhas) => {
+            escreverLinhasSegmentadas(itemLinhas, 10.5, margin, maxTextWidth, 'left');
+            y += 2.2;
+        });
+    });
+
+    doc.save(nomeArquivo);
+    return true;
+}
+
+function gerarPdfNativoFallback(dadosCv, nomeArquivo) {
+    const blocos = [];
+    const temHeader = Boolean((dadosCv.nomeLinhas && dadosCv.nomeLinhas.length > 0) || dadosCv.contatos.length > 0);
+    const temBody = dadosCv.secoes.length > 0;
+
+    if (dadosCv.foto) {
+        blocos.push({
+            headerComFoto: true,
+            foto: dadosCv.foto,
+            nomeLinhas: dadosCv.nomeLinhas || [],
+            contatos: dadosCv.contatos || []
+        });
+    } else {
+        if (dadosCv.nomeLinhas && dadosCv.nomeLinhas.length > 0) {
+            blocos.push({ linhas: dadosCv.nomeLinhas, size: 17, gapAfter: 5 });
+        }
+        dadosCv.contatos.forEach((contatoLinhas) => {
+            blocos.push({ linhas: contatoLinhas, size: 11, gapAfter: 3 });
+        });
+    }
+
+    if ((temHeader || dadosCv.foto) && temBody) {
+        blocos.push({ hr: true });
+    }
+
+    dadosCv.secoes.forEach((secao, idx) => {
+        blocos.push({
+            linhas: [[{ text: secao.titulo, bold: true }]],
+            size: 13,
+            gapBefore: idx > 0 ? 8 : 2,
+            gapAfter: 4
+        });
+        secao.itens.forEach((itemLinhas) => {
+            blocos.push({ linhas: itemLinhas, size: 11, gapAfter: 6 });
+        });
+    });
+
+    const pageW = 595.28;
+    const pageH = 841.89;
+    const marginX = 48;
+    const marginTop = 52;
+    const marginBottom = 50;
+    const maxWidthPt = pageW - marginX * 2;
+    let y = pageH - marginTop;
+    const pagesOps = [{ ops: [], hasImage: false }];
+
+    function novaPagina() {
+        pagesOps.push({ ops: [], hasImage: false });
+        y = pageH - marginTop;
+    }
+
+    function larguraAproxPt(texto, size, bold) {
+        return texto.length * size * (bold ? 0.56 : 0.52);
+    }
+
+    function decodificarJpegDataUrl(dataUrl) {
+        if (!dataUrl || !dataUrl.startsWith('data:image/jpeg;base64,')) return null;
+        try {
+            const b64 = dataUrl.split(',')[1];
+            const binStr = atob(b64);
+            let streamData = '';
+            for (let i = 0; i < binStr.length; i++) {
+                streamData += String.fromCharCode(binStr.charCodeAt(i) & 0xFF);
+            }
+            return streamData;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function desenharLinhasBloco(linhasOrigem, size, xAnchor, larguraMax, alinhamento = 'left', gapAfter = 0) {
+        const lineHeight = size * 1.4;
+        linhasOrigem.forEach((segmentosLinha) => {
+            const linhasQuebradas = quebrarSegmentosEmLinhas(
+                segmentosLinha,
+                larguraMax,
+                (txt, bold) => larguraAproxPt(txt, size, bold)
+            );
+
+            linhasQuebradas.forEach((segs) => {
+                if (y - lineHeight < marginBottom) novaPagina();
+                let larguraTotal = 0;
+                segs.forEach((seg) => {
+                    larguraTotal += larguraAproxPt(seg.text, size, seg.bold);
+                });
+
+                let cursorX = xAnchor;
+                if (alinhamento === 'center') {
+                    cursorX = xAnchor - larguraTotal / 2;
+                } else if (alinhamento === 'right') {
+                    cursorX = xAnchor - larguraTotal;
+                }
+
+                segs.forEach((seg) => {
+                    const fontRef = seg.bold ? '/F2' : '/F1';
+                    const bytes = codificarWinAnsi(seg.text);
+                    let escaped = '';
+                    for (let i = 0; i < bytes.length; i++) {
+                        escaped += String.fromCharCode(bytes[i]);
+                    }
+                    pagesOps[pagesOps.length - 1].ops.push(
+                        `BT ${fontRef} ${size} Tf ${cursorX.toFixed(2)} ${y.toFixed(2)} Td (${escaped}) Tj ET`
+                    );
+                    cursorX += larguraAproxPt(seg.text, size, seg.bold);
+                });
+                y -= lineHeight;
+            });
+        });
+        if (gapAfter) y -= gapAfter;
+    }
+
+    let jpegStreamData = null;
+    let jpegW = 300;
+    let jpegH = 300;
+
+    blocos.forEach((bloco) => {
+        if (bloco.headerComFoto) {
+            const imgPt = 74; // ~26mm igual ao currículo e jsPDF
+            const gapImgTexto = 16;
+            const alinhamento = bloco.foto.alinhamento || 'esquerda';
+            jpegStreamData = decodificarJpegDataUrl(bloco.foto.src);
+            if (bloco.foto.width) jpegW = bloco.foto.width;
+            if (bloco.foto.height) jpegH = bloco.foto.height;
+
+            if (alinhamento === 'centro') {
+                if (jpegStreamData) {
+                    const imgX = (pageW - imgPt) / 2;
+                    const imgBaseY = y - imgPt;
+                    pagesOps[pagesOps.length - 1].ops.push(
+                        `q ${imgPt.toFixed(2)} 0 0 ${imgPt.toFixed(2)} ${imgX.toFixed(2)} ${imgBaseY.toFixed(2)} cm /Im1 Do Q`
+                    );
+                    pagesOps[pagesOps.length - 1].hasImage = true;
+                    y -= imgPt + 14;
+                }
+                if (bloco.nomeLinhas.length > 0) {
+                    desenharLinhasBloco(bloco.nomeLinhas, 17, pageW / 2, maxWidthPt, 'center', 4);
+                }
+                bloco.contatos.forEach((cLinhas) => {
+                    desenharLinhasBloco(cLinhas, 11, pageW / 2, maxWidthPt, 'center', 2);
+                });
+            } else if (alinhamento === 'direita') {
+                const startY = y;
+                if (jpegStreamData) {
+                    const imgX = pageW - marginX - imgPt;
+                    const imgBaseY = startY - imgPt;
+                    pagesOps[pagesOps.length - 1].ops.push(
+                        `q ${imgPt.toFixed(2)} 0 0 ${imgPt.toFixed(2)} ${imgX.toFixed(2)} ${imgBaseY.toFixed(2)} cm /Im1 Do Q`
+                    );
+                    pagesOps[pagesOps.length - 1].hasImage = true;
+                }
+                const textoLargura = maxWidthPt - imgPt - gapImgTexto;
+                const xRight = pageW - marginX - imgPt - gapImgTexto;
+                y -= 10;
+                if (bloco.nomeLinhas.length > 0) {
+                    desenharLinhasBloco(bloco.nomeLinhas, 17, xRight, textoLargura, 'right', 4);
+                }
+                bloco.contatos.forEach((cLinhas) => {
+                    desenharLinhasBloco(cLinhas, 11, xRight, textoLargura, 'right', 2);
+                });
+                y = Math.min(y, startY - imgPt - 8);
+            } else {
+                const startY = y;
+                if (jpegStreamData) {
+                    const imgX = marginX;
+                    const imgBaseY = startY - imgPt;
+                    pagesOps[pagesOps.length - 1].ops.push(
+                        `q ${imgPt.toFixed(2)} 0 0 ${imgPt.toFixed(2)} ${imgX.toFixed(2)} ${imgBaseY.toFixed(2)} cm /Im1 Do Q`
+                    );
+                    pagesOps[pagesOps.length - 1].hasImage = true;
+                }
+                const xLeft = marginX + imgPt + gapImgTexto;
+                const textoLargura = maxWidthPt - imgPt - gapImgTexto;
+                y -= 10;
+                if (bloco.nomeLinhas.length > 0) {
+                    desenharLinhasBloco(bloco.nomeLinhas, 17, xLeft, textoLargura, 'left', 4);
+                }
+                bloco.contatos.forEach((cLinhas) => {
+                    desenharLinhasBloco(cLinhas, 11, xLeft, textoLargura, 'left', 2);
+                });
+                y = Math.min(y, startY - imgPt - 8);
+            }
+            return;
+        }
+
+        if (bloco.hr) {
+            if (y < marginBottom + 16) novaPagina();
+            y -= 6;
+            pagesOps[pagesOps.length - 1].ops.push(
+                `0.8 w ${marginX} ${y.toFixed(2)} m ${(pageW - marginX).toFixed(2)} ${y.toFixed(2)} l S`
+            );
+            y -= 14;
+            return;
+        }
+        if (bloco.gapBefore) y -= bloco.gapBefore;
+        desenharLinhasBloco(bloco.linhas, bloco.size, marginX, maxWidthPt, 'left', bloco.gapAfter || 0);
+    });
+
+    const objetos = [];
+    objetos.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj');
+    const pageIds = [];
+    const font1Id = 3;
+    const font2Id = 4;
+    objetos.push(`${font1Id} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj`);
+    objetos.push(`${font2Id} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj`);
+
+    let objId = 5;
+    let imgObjId = null;
+    const extraObjs = [];
+
+    if (jpegStreamData) {
+        imgObjId = objId++;
+        extraObjs.push(
+            `${imgObjId} 0 obj << /Type /XObject /Subtype /Image /Width ${jpegW} /Height ${jpegH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegStreamData.length} >> stream\n${jpegStreamData}\nendstream endobj`
+        );
+    }
+
+    pagesOps.forEach((pageInfo) => {
+        const streamStr = pageInfo.ops.join('\n');
+        const contentId = objId++;
+        const pageId = objId++;
+        pageIds.push(`${pageId} 0 R`);
+        const xObjectEntry = (pageInfo.hasImage && imgObjId) ? ` /XObject << /Im1 ${imgObjId} 0 R >>` : '';
+        extraObjs.push(`${contentId} 0 obj << /Length ${streamStr.length} >> stream\n${streamStr}\nendstream endobj`);
+        extraObjs.push(
+            `${pageId} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >>${xObjectEntry} >> >> /Contents ${contentId} 0 R >> endobj`
+        );
+    });
+
+    objetos.splice(1, 0, `2 0 obj << /Type /Pages /Kids [${pageIds.join(' ')}] /Count ${pageIds.length} >> endobj`);
+    const todosObjetos = objetos.concat(extraObjs);
+
+    const chunks = ['%PDF-1.4\n'];
+    const offsets = [0];
+    let pos = chunks[0].length;
+
+    todosObjetos.forEach((obj) => {
+        offsets.push(pos);
+        const linha = obj + '\n';
+        chunks.push(linha);
+        pos += linha.length;
+    });
+
+    const xrefPos = pos;
+    chunks.push(`xref\n0 ${todosObjetos.length + 1}\n0000000000 65535 f \n`);
+    for (let i = 1; i < offsets.length; i++) {
+        chunks.push(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+    }
+    chunks.push(`trailer << /Size ${todosObjetos.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+    const pdfStr = chunks.join('');
+    const uint8 = new Uint8Array(pdfStr.length);
+    for (let i = 0; i < pdfStr.length; i++) {
+        uint8[i] = pdfStr.charCodeAt(i) & 0xFF;
+    }
+
+    const blob = new Blob([uint8], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function salvarCurriculoPDF() {
+    const dadosCv = extrairDadosCurriculoParaPdf();
+    const temConteudo = Boolean(
+        dadosCv.foto ||
+        dadosCv.nomeLinhas.length > 0 ||
+        dadosCv.contatos.length > 0 ||
+        dadosCv.secoes.length > 0
+    );
+
+    if (!temConteudo) {
+        alert('Adicione pelo menos uma informação no currículo antes de salvar o PDF.');
+        return;
+    }
+
+    const nomeArquivo = construirNomeArquivoPdf();
+
+    if (BtnSalvarPdf) {
+        BtnSalvarPdf.disabled = true;
+        BtnSalvarPdf.innerText = 'Salvando PDF...';
+    }
+
+    try {
+        if (dadosCv.foto) {
+            dadosCv.foto = await prepararFotoCircularParaPdf(dadosCv.foto);
+        }
+        const salvouComJsPdf = gerarPdfComJsPdf(dadosCv, nomeArquivo);
+        if (!salvouComJsPdf) {
+            gerarPdfNativoFallback(dadosCv, nomeArquivo);
+        }
+    } catch (e) {
+        gerarPdfNativoFallback(dadosCv, nomeArquivo);
+    } finally {
+        if (BtnSalvarPdf) {
+            BtnSalvarPdf.disabled = false;
+            BtnSalvarPdf.innerText = 'Salvar Currículo';
+        }
+    }
 }
 
 function MostrarBtn(){
     if(BtnImprimir.style.display === 'block'){
+        if (BtnSalvarPdf) BtnSalvarPdf.style.display = "block";
         BtnPrintVoltar.style.display = "block";
         Voltar.style.display = "block";
         BtnFinalizar.style.display = "block";
     } else{
+        if (BtnSalvarPdf) BtnSalvarPdf.style.display = "none";
         BtnPrintVoltar.style.display = "none";
         BtnFinalizar.style.display = "none";
         Voltar.style.display = "none";
@@ -568,6 +1552,7 @@ function voltarDiv3() {
     FormFormulario2.style.display = 'flex';
     BtnSubmit3.style.display = 'block';
     BtnImprimir.style.display = 'none';
+    if (BtnSalvarPdf) BtnSalvarPdf.style.display = 'none';
     FormFormulario2.style.flexDirection = 'column';
     BtnPrintVoltar.style.display = "none";
     BtnFinalizar.style.display = "none";

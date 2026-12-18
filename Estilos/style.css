@@ -1063,8 +1063,10 @@ footer {
     
     .formulario1, .formulario2, .formulario3,  
     .Titulo, .Descrição, footer, 
-    .BtnImprimir, .DivBtnPrint, .aviso-edicao-direta, .btn-resetar-dados,
-    .btn-remover-item, .stepper-container, .confirmacao-limpar, .aviso-validacao-etapa {
+    .BtnImprimir, .BtnSalvarPdf, .acoes-curriculo-final, .DivBtnPrint,
+    .aviso-edicao-direta, .btn-resetar-dados, .btn-remover-item,
+    .stepper-container, .confirmacao-limpar, .aviso-validacao-etapa,
+    .modal-overlay, #pixModal, .oculto-impressao {
         display: none !important;
     }
     
@@ -1096,7 +1098,6 @@ footer {
     }
     
     .LinhaHorizontal {
-        display: block !important;
         color: black !important;
         border: none !important;
         border-bottom: 1px solid black !important;
@@ -1105,52 +1106,44 @@ footer {
     }
     
     .Formacao-Cv {
-        display: block !important;
         margin-top: 1.5vh !important;
         margin-bottom: 1vh !important;
     }
     
     .EnsinoMedioCv {
-        display: block !important;
-        margin-top: -1vh !important;
+        margin-top: 0.5vh !important;
         margin-bottom: 1vh !important;
     }
     
     .lista {
-        display: block !important;
-        margin-top: -1vh !important;
+        margin-top: 0.5vh !important;
         margin-bottom: 1vh !important;
     }
     
     .ExperienciaCv {
-        display: block !important;
-        margin-top: -1vh !important;
+        margin-top: 1.5vh !important;
     }
     
     .ListaCargo-Cv {
-        display: block !important;
-        margin-top: -1vh !important;
+        margin-top: 0.5vh !important;
     }
     
     .H2Habilidades {
-        display: block !important;
-        margin-top: 1vh !important;
+        margin-top: 1.5vh !important;
     }
     
     .HabilidadesCv {
-        display: block !important;
-        margin-top: -0.5vh !important;
+        margin-top: 0.5vh !important;
     }
     
     .informacoes-adicionais {
-        display: block !important;
-        margin-top: -0.5vh !important;
+        margin-top: 1.5vh !important;
         font-size: 1.2rem !important;
         font-weight: 650 !important;
     }
     
     .InformaçõesAdicionaisCv {
-        margin-top: -0.5vh !important;
+        margin-top: 0.5vh !important;
     }
 
     [contenteditable="true"]:empty:before {

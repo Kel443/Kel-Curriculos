@@ -160,10 +160,33 @@ button {
     width: -webkit-fill-available;
 }
 /*-----------------------------Botoes de Impressão------------------------------*/
-.BtnImprimir {
-    display: none;
+.acoes-curriculo-final {
+    display: flex;
+    gap: 10px;
     margin-top: 2vh;
-    width: -webkit-fill-available;
+}
+.BtnImprimir,
+.BtnSalvarPdf {
+    display: none;
+    margin-top: 0;
+    flex: 1;
+    width: 100%;
+    transition: background-color 0.2s, transform 0.15s;
+}
+.BtnImprimir:hover {
+    background: var(--Botoes-hover);
+    transform: translateY(-1px);
+}
+.BtnSalvarPdf {
+    background: #0F4C5C;
+}
+.BtnSalvarPdf:hover {
+    background: #0a3c4a;
+    transform: translateY(-1px);
+}
+.BtnSalvarPdf:disabled {
+    opacity: 0.7;
+    cursor: wait;
 }
 .BtnPrintVoltar {
     display: none;

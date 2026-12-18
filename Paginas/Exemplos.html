@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta name="google-site-verification" content="Zp1JqtE5XsuEKwaoMO6hulJcwFIJanGYMoV6h7CNBFo" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/Estilos/style.css">
+    <link rel="stylesheet" href="/Estilos/MediaQuery.css">
+    <link rel="shortcut icon" href="/Imagens/IconCurriculo.png" type="image/png">
+    <title>Exemplos - Kel Currículos</title>
+    <style>
+        body {
+            background-color: #f4f6f8;
+            color: var(--Cinza-Cinza);
+        }
+
+        .exemplos-header {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            gap: 16px;
+        }
+
+        .exemplos-logo-link {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .exemplos-logo {
+            height: 64px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .btn-voltar-inicio {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 22px;
+            background-color: var(--Botoes);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background-color 0.25s, transform 0.15s;
+            box-shadow: 0 3px 10px rgba(44, 62, 80, 0.18);
+        }
+
+        .btn-voltar-inicio:hover {
+            background-color: var(--Botoes-hover);
+            transform: translateY(-2px);
+        }
+
+        .exemplos-container {
+            width: 92%;
+            max-width: 960px;
+            margin: 10px auto 50px;
+            padding: 36px 32px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(15, 76, 92, 0.12);
+        }
+
+        .exemplos-titulo {
+            font-family: var(--font-Secundaria);
+            color: var(--Azul-petróleo);
+            font-size: 2.1rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .exemplos-subtitulo {
+            text-align: center;
+            color: #4b5563;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            max-width: 720px;
+            margin: 0 auto 32px;
+        }
+
+        .dica-colchetes {
+            background-color: rgba(15, 76, 92, 0.08);
+            border-left: 4px solid var(--Azul-petróleo);
+            padding: 14px 18px;
+            border-radius: 8px;
+            color: var(--Azul-petróleo);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        .secao-exemplos {
+            margin-bottom: 36px;
+        }
+
+        .secao-exemplos-titulo {
+            font-family: var(--font-Secundaria);
+            color: var(--Botoes);
+            font-size: 1.55rem;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(15, 76, 92, 0.18);
+        }
+
+        .grid-exemplos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card-exemplo {
+            background: #f9fafb;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-exemplo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(15, 76, 92, 0.1);
+        }
+
+        .card-exemplo-tag {
+            display: inline-block;
+            align-self: flex-start;
+            background-color: var(--Azul-petróleo);
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+        }
+
+        .card-exemplo-texto {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #ffffff;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .btn-copiar-exemplo {
+            margin-top: 0;
+            align-self: flex-end;
+            background-color: var(--Botoes);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s;
+        }
+
+        .btn-copiar-exemplo:hover {
+            background-color: var(--Botoes-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-copiar-exemplo.copiado {
+            background-color: #198754;
+        }
+
+        .exemplos-acoes-finais {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .btn-criar-agora {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px;
+            background-color: var(--Azul-petróleo);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: background-color 0.25s, transform 0.15s;
+            box-shadow: 0 4px 14px rgba(15, 76, 92, 0.25);
+        }
+
+        .btn-criar-agora:hover {
+            background-color: #0a3c4a;
+            transform: translateY(-2px);
+        }
+
+        @media screen and (max-width: 768px) {
+            .exemplos-header {
+                padding: 12px 16px;
+            }
+            .exemplos-logo {
+                height: 50px;
+            }
+            .btn-voltar-inicio {
+                padding: 8px 14px;
+                font-size: 0.85rem;
+            }
+            .exemplos-container {
+                padding: 24px 18px;
+            }
+            .exemplos-titulo {
+                font-size: 1.6rem;
+            }
+            .grid-exemplos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="exemplos-header" id="TopoExemplos">
+        <a href="/index.html" class="exemplos-logo-link" aria-label="Página inicial Kel Currículos">
+            <img class="exemplos-logo" src="/Imagens/KelCV-Curriculo-removebg2.png" alt="Logo Kel Currículos">
+        </a>
+        <a href="/index.html" class="btn-voltar-inicio">Voltar à página principal</a>
+    </header>
+
+    <main class="exemplos-container">
+        <h1 class="exemplos-titulo">Exemplos de Objetivos e Experiências</h1>
+        <p class="exemplos-subtitulo">
+            Veja modelos prontos para se inspirar na hora de preencher o seu currículo. Copie o exemplo desejado e adapte com os seus dados.
+        </p>
+
+        <div class="dica-colchetes">
+            <strong>Dica:</strong> Nos textos de objetivo, substitua as partes entre colchetes <strong>[...]</strong> pela vaga e pelas habilidades que combinam com você.
+        </div>
+
+        <section class="secao-exemplos" aria-labelledby="TituloExemplosObjetivos">
+            <h2 class="secao-exemplos-titulo" id="TituloExemplosObjetivos">Exemplos de Objetivo Profissional</h2>
+            <div class="grid-exemplos">
+                <article class="card-exemplo">
+                    <span class="card-exemplo-tag">Objetivo (Com Experiência)</span>
+                    <p class="card-exemplo-texto" id="ExemploObjGeral">Atuar como [vendedora], com experiência em [atendimento ao cliente e caixa], buscando contribuir com a equipe e crescer na área.</p>
+                    <button type="button" class="btn-copiar-exemplo" onclick="copiarExemplo('ExemploObjGeral', this)">Copiar exemplo</button>
+                </article>
+
+                <article class="card-exemplo">
+                    <span class="card-exemplo-tag">Para Primeiro Emprego</span>
+                    <p class="card-exemplo-texto" id="ExemploObjPrimeiroEmprego">Busco minha primeira oportunidade como [atendente], com facilidade para aprender, boa comunicação e disponibilidade de horário.</p>
+                    <button type="button" class="btn-copiar-exemplo" onclick="copiarExemplo('ExemploObjPrimeiroEmprego', this)">Copiar exemplo</button>
+                </article>
+            </div>
+        </section>
+
+        <section class="secao-exemplos" aria-labelledby="TituloExemplosExperiencias">
+            <h2 class="secao-exemplos-titulo" id="TituloExemplosExperiencias">Descrição de Experiência por Área</h2>
+            <div class="grid-exemplos">
+                <article class="card-exemplo">
+                    <span class="card-exemplo-tag">Vendas</span>
+                    <p class="card-exemplo-texto" id="ExemploExpVendas">Atendimento ao cliente, organização da loja, controle de estoque e fechamento de caixa.</p>
+                    <button type="button" class="btn-copiar-exemplo" onclick="copiarExemplo('ExemploExpVendas', this)">Copiar exemplo</button>
+                </article>
+
+                <article class="card-exemplo">
+                    <span class="card-exemplo-tag">Administrativo</span>
+                    <p class="card-exemplo-texto" id="ExemploExpAdmin">Organização de documentos, atendimento por telefone e WhatsApp, lançamento de dados em planilha.</p>
+                    <button type="button" class="btn-copiar-exemplo" onclick="copiarExemplo('ExemploExpAdmin', this)">Copiar exemplo</button>
+                </article>
+
+                <article class="card-exemplo">
+                    <span class="card-exemplo-tag">Atendimento</span>
+                    <p class="card-exemplo-texto" id="ExemploExpAtendimento">Recepção de clientes, anotação de pedidos, limpeza e organização do ambiente.</p>
+                    <button type="button" class="btn-copiar-exemplo" onclick="copiarExemplo('ExemploExpAtendimento', this)">Copiar exemplo</button>
+                </article>
+
+                <article class="card-exemplo">
+                    <span class="card-exemplo-tag">Serviços Gerais</span>
+                    <p class="card-exemplo-texto" id="ExemploExpServicos">Limpeza e conservação do ambiente, organização de materiais e apoio à equipe.</p>
+                    <button type="button" class="btn-copiar-exemplo" onclick="copiarExemplo('ExemploExpServicos', this)">Copiar exemplo</button>
+                </article>
+            </div>
+        </section>
+
+        <div class="exemplos-acoes-finais">
+            <a href="/index.html" class="btn-criar-agora">Criar meu currículo agora</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="Div1">
+            <div class="Div2">
+                <h2 class="KelCv">Kel Currículos</h2>
+                <p class="ParagrafoFooter">
+                    Crie currículos profissionais em minutos e aumente suas chances no mercado de trabalho.
+                </p>
+            </div>
+            <div class="LinkFooter">
+                <h3 class="H3Link">Links</h3>
+                <ul class="Ulfooter">
+                    <li><a href="/index.html" class="Linka">Criar currículo</a></li>
+                    <li><a href="/Paginas/Exemplos.html" class="Linka">Exemplos</a></li>
+                    <li><a href="/Paginas/Contatos.html" class="Linka">Contato</a></li>
+                </ul>
+            </div>
+            <div class="DivSuporte">
+                <h3 class="H3Suporte">Suporte</h3>
+                <ul class="UlSuporte">
+                    <li><a href="/Paginas/Ajuda.html" class="LinkSuporte">Ajuda</a></li>
+                    <li><a href="#" class="LinkSuporte">Termos de uso</a></li>
+                    <li><a href="#" class="LinkSuporte">Privacidade</a></li>
+                </ul>
+            </div>
+            <div class="DivSociais">
+                <h3 class="H3Sociais">Siga-nos</h3>
+                <p class="PSociais">LinkedIn • Instagram • Twitter</p>
+            </div>
+        </div>
+        <div class="DivFooter2">
+            <p class="DivFooterP@" id="DivFooterP@"></p>
+        </div>
+    </footer>
+
+    <script>
+        function copiarExemplo(elementId, botao) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const texto = el.innerText.trim();
+
+            function marcarCopiado() {
+                const textoOriginal = botao.innerText;
+                botao.innerText = '✓ Copiado!';
+                botao.classList.add('copiado');
+                setTimeout(() => {
+                    botao.innerText = textoOriginal;
+                    botao.classList.remove('copiado');
+                }, 2000);
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(marcarCopiado).catch(() => fallbackCopiar(texto, marcarCopiado));
+            } else {
+                fallbackCopiar(texto, marcarCopiado);
+            }
+        }
+
+        function fallbackCopiar(texto, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = texto;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                if (document.execCommand('copy')) onSuccess();
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        const footerAno = document.getElementById('DivFooterP@');
+        if (footerAno) {
+            footerAno.innerHTML = `© ${new Date().getFullYear()} Kel Designer. Todos os direitos reservados.`;
+        }
+    </script>
+</body>
+</html>

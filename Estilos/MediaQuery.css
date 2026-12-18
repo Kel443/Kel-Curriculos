@@ -450,6 +450,10 @@
     font-size: 0.8rem;
     padding: 8px;
   }
+
+  .acoes-curriculo-final {
+    flex-direction: column;
+  }
 }
 
 /* ===== Smartphones muito pequenos (max 360px) ===== */

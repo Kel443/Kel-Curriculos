@@ -44,6 +44,9 @@
           <a class="LinkInicio" href="/index.html"
             ><p class="Pmenu" id="Inicio">Início</p></a
           >
+          <a class="LinkInicio" href="/Paginas/Exemplos.html"
+            ><p class="Pmenu">Exemplos</p></a
+          >
           <a class="LinkInicio Ajuda" href="/Paginas/Ajuda.html"
             ><p class="Pmenu">Ajuda</p></a
           >
@@ -960,9 +963,14 @@
           contenteditable="true"
         ></div>
 
-        <button type="submit" class="Inprimir BtnImprimir">
-          Imprimir Currículo
-        </button>
+        <div class="acoes-curriculo-final" id="AcoesCurriculoFinal">
+          <button type="button" class="Inprimir BtnImprimir">
+            Imprimir Currículo
+          </button>
+          <button type="button" class="Inprimir BtnSalvarPdf" id="BtnSalvarPdf">
+            Salvar Currículo
+          </button>
+        </div>
 
         <div class="DivBtnPrint">
           <button
@@ -1183,6 +1191,7 @@
           <h3 class="H3Link">Links</h3>
           <ul class="Ulfooter">
             <li><a href="index.html" class="Linka">Criar currículo</a></li>
+            <li><a href="/Paginas/Exemplos.html" class="Linka">Exemplos</a></li>
             <li><a href="/Paginas/Contatos.html" class="Linka">Contato</a></li>
             <li><a href="#VagasEmprego" class="Linka">Vagas de Emprego</a></li>
           </ul>
@@ -1220,6 +1229,7 @@
       </div>
     </footer>
   </body>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="JavaScript/Modal.js"></script>
   <script src="JavaScript/script.js"></script>
   <script src="JavaScript/MudarDeForm.js"></script>
